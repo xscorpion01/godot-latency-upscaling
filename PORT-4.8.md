@@ -16,10 +16,16 @@ was touched. It exists so Apex Racer, which is on Godot 4.8, can use the addon.
    path: the resolved-depth call is a 4.8 API, and a binary built against 4.8 bindings should not
    claim to run on 4.7.
 
-Build it against godot-cpp `4.8-stable`:
+Build it against the godot-cpp commit that carries the 4.8 bindings. There is no `4.8-stable`
+branch and no `4.8-stable` tag in godot-cpp; master is the 4.8 bindings, and
+`7d69bf214ce5f4bd2a75ce9047f606bdd536e679` is the commit that synced with Godot 4.8-stable
+(6b1d9928), with `4.8` among the api versions in `tools/godotcpp.py`:
 
     git submodule update --init --recursive
-    cd thirdparty/godot-cpp && git fetch --tags && git checkout 4.8-stable && cd ../..
+    cd thirdparty/godot-cpp
+    git fetch --unshallow --tags origin
+    git checkout 7d69bf214ce5f4bd2a75ce9047f606bdd536e679
+    cd ../..
     python -m SCons platform=windows arch=x86_64 target=template_release
 
 **Not verified.** This port has not been compiled or run by whoever wrote it: the machine that
