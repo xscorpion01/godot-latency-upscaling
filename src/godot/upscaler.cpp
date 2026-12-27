@@ -48,10 +48,11 @@ const StringName &upscaled_name() {
 	return name;
 }
 
-// Scene UBO offsets in Godot 4.7.2 (float build, MAX_RENDER_VIEWS 2): RenderSceneDataRD::UBO,
-// render_scene_data_rd.h:118-184. taa_frame_count is Godot's frame_number % phase_count.
-constexpr uint32_t UBO_TAA_FRAME_COUNT_OFFSET = 2820;
-constexpr uint32_t UBO_TAA_JITTER_OFFSET = 2824;
+// Scene UBO offsets in Godot 4.8 (float build, MAX_RENDER_VIEWS 2): RenderSceneDataRD::UBO,
+// render_scene_data_rd.h. taa_frame_count is Godot's frame_number % phase_count. 4.8 added a
+// reflection_color field (16 bytes) ahead of them, so both moved by 16 from 4.7's 2820/2824.
+constexpr uint32_t UBO_TAA_FRAME_COUNT_OFFSET = 2836;
+constexpr uint32_t UBO_TAA_JITTER_OFFSET = 2840;
 
 // Godot's geometric conventions, proven by tests/upscaler_tests.gd: a projection jitter of +j
 // render pixels (texture orientation, Y down) moves the rendered content by +j, and velocity is
@@ -121,6 +122,9 @@ Ref<Compositor> world_environment_compositor(Window *root) {
 LatencyUpscalingEffect::LatencyUpscalingEffect() {
 	set_effect_callback_type(EFFECT_CALLBACK_TYPE_POST_TRANSPARENT);
 	set_needs_motion_vectors(true);
+	// 4.8 only hands the resolved MSAA depth to effects that ask for it; without this the effect
+	// receives the multisampled depth and DLSS gets no usable depth buffer.
+	set_access_resolved_depth(true);
 }
 
 void LatencyUpscalingEffect::_render_callback(int32_t p_effect_callback_type, RenderData *p_render_data) {

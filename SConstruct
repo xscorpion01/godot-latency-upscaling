@@ -25,7 +25,7 @@ else:
 # Only generate godot-cpp bindings for the engine classes this extension uses.
 ARGUMENTS.setdefault("build_profile", File("tools/godot_cpp_build_profile.json").abspath)
 
-env = SConscript("thirdparty/godot-cpp/SConstruct", {"env": base_env, "api_version": "4.7"})
+env = SConscript("thirdparty/godot-cpp/SConstruct", {"env": base_env, "api_version": "4.8"})
 
 if env["platform"] != "windows" or env["arch"] != "x86_64":
     print("godot-latency-upscaling targets Windows x86_64 only (the Vulkan hook is Win32-specific).")

@@ -326,9 +326,11 @@ void bootstrap_core() {
 	if (!settings.enabled) {
 		const auto it = g_state.resolved.source_of.find(keys::ENABLED);
 		g_state.hook_reason = "disabled by " + (it != g_state.resolved.source_of.end() ? it->second : std::string("settings"));
-	} else if (major != 4 || minor != 7) {
-		// The hook depends on 4.7 internals (volk's loader call, device-creation order).
-		g_state.hook_reason = "Godot " + g_state.godot_version + " is not supported: this build targets Godot 4.7.x";
+	} else if (major != 4 || minor != 8) {
+		// The hook depends on engine internals (volk's loader call, device-creation order) and on
+		// the scene UBO layout. This build is the 4.8 port: it asks for the resolved depth, which
+		// only 4.8's CompositorEffect has, so 4.7 is refused rather than half-supported.
+		g_state.hook_reason = "Godot " + g_state.godot_version + " is not supported: this build targets Godot 4.8.x";
 	} else if (g_state.late_load) {
 		g_state.hook_reason =
 				"the addon was loaded after the Vulkan device was created (added while the editor was running): restart the editor to activate it";
